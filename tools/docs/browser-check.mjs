@@ -534,20 +534,6 @@ async function pagePass(browser, base, page, { detailed }) {
 
   if (!detailed) return { mounted };
 
-  // ── two editors, and typing into the first only ───────────────────────────
-  if (mounted.editors >= 2) {
-    const before = await browser.evaluate(`[${readDoc(0)}, ${readDoc(1)}]`);
-    await browser.click('.cm-content', 0);
-    await browser.type('x');
-    await browser.settle();
-    const after = await browser.evaluate(`[${readDoc(0)}, ${readDoc(1)}]`);
-    check(`${page}: two editors on one page keep separate documents`,
-      after[0] !== before[0] && after[1] === before[1],
-      `first line ${JSON.stringify(after[0].slice(0, 12))} / ${JSON.stringify(after[1].slice(0, 12))}`);
-    await browser.key({ ...browser.KEYS.z, modifiers: ['ctrl'] });
-    await browser.key({ ...browser.KEYS.a, modifiers: ['ctrl'] });
-  }
-
   // ── Mod-Enter: runs once, source unchanged ────────────────────────────────
   await browser.evaluate(`(() => {
     window.__probe.mounts = 0;
@@ -1002,6 +988,24 @@ async function mapPass(browser, base) {
   return state;
 }
 
+/** Two editors on one page, told apart: the pair the site's widest page carries. */
+async function pairPass(browser, base, page) {
+  await browser.navigate(`${base}/${page}`);
+  await browser.waitFor("document.querySelectorAll('.cm-editor').length >= 2", `${page}: two editors`, 15000);
+  await browser.settle();
+  const before = await browser.evaluate(`[${readDoc(0)}, ${readDoc(1)}]`);
+  await browser.click('.cm-content', 0);
+  await browser.type('x');
+  await browser.settle();
+  const after = await browser.evaluate(`[${readDoc(0)}, ${readDoc(1)}]`);
+  check(`${page}: two editors on one page keep separate documents`,
+    after[0] !== before[0] && after[1] === before[1],
+    `first ${JSON.stringify(after[0].slice(0, 12))} / second ${JSON.stringify(after[1].slice(0, 12))}`);
+  await browser.key({ ...browser.KEYS.z, modifiers: ['ctrl'] });
+  await browser.key({ ...browser.KEYS.a, modifiers: ['ctrl'] });
+  return { before: before.map((t) => (t || '').length), after: after.map((t) => (t || '').length) };
+}
+
 async function main() {
   if (!existsSync(site) || !existsSync(join(site, 'assets'))) {
     console.error('[probe] site/ is missing — run `npm run docs` first.');
@@ -1037,6 +1041,14 @@ async function main() {
     detail.delayed = await delayedPass(browser, server.url, longest);
     detail.fallback = await fallbackPass(browser, server.url, longest);
     detail.map = await mapPass(browser, server.url);
+
+    // The two-editor check used to ride on the longest page, and vanished when
+    // that page carried one figure. It now runs on the page with the most, and
+    // the build is asked to keep at least one such page.
+    const pair = stat.listed.slice().sort((a, b) => b.sources - a.sources)[0];
+    check('a page carries two figures, so two editors can be told apart',
+      Boolean(pair) && pair.sources >= 2, pair ? `${pair.page}: ${pair.sources} figure(s)` : 'none');
+    if (pair && pair.sources >= 2) detail.pair = await pairPass(browser, server.url, pair.page);
 
     // The pages without examples load the runner and ask for no editor at all.
     const without = readdirSync(site).filter((f) => f.endsWith('.html') && !f.startsWith('.')).sort()

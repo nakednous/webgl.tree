@@ -69,7 +69,7 @@ surface ([source](https://github.com/nakednous/webgpu.tree)).
 
 *The stack, and where the bridge sits in it. `host` comes along for the pointer, handles, players,
 streams, media, labels and orbit; `tree` for the math, spaces, animation, visibility and the gizmo
-generators. The runtime map — every verb, the composites, the backend, the GPU, the asynchronous
+generators. The runtime map — every call, the composites, the backend, the GPU, the asynchronous
 reads — is on the [API site](https://jpcharalambosh.co/webgl.tree/), interactive.*
 
 [`@nakednous/ui`](https://github.com/nakednous/ui) is an optional peer of the application, not a

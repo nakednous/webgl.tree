@@ -9,7 +9,7 @@
  * and nothing here imports the registry, so a member never looks a context up.
  *
  * @details
- * The layer's composite verbs call these members; the bridge's own verbs call
+ * The layer's composite calls reach these members; the bridge's own calls reach
  * them where the layer has none (picking, textures, the cube map). The API
  * ceremony lives here and nowhere else: twgl's programs, buffers, framebuffers,
  * textures, uniforms, draws and the readback's PBO fence.
@@ -22,8 +22,8 @@
  * The record is the backend's own for a target — twgl's framebufferInfo,
  * extended — and `idiom` decorates it. `bindTarget` takes either that record
  * (`{ framebuffer }`), the raw binding a previous call returned, or `SCREEN`
- * (null): the first goes through twgl's verb, which sets the viewport; the
- * others are bound directly. The state verbs return what was in effect before
+ * (null): the first goes through twgl's own call, which sets the viewport; the
+ * others are bound directly. The state calls return what was in effect before
  * the call and take no value to ask only, and `clear` is a colour clear that
  * leaves the context's clear colour as it found it — the depth buffer is the
  * application's.

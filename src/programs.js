@@ -5,7 +5,7 @@
  * @license AGPL-3.0-only
  *
  * Nothing here is exported by the package: a hero binds its own shaders. These
- * are the sources the verbs cannot do without — the NDC pass-through vertex
+ * are the sources the calls cannot do without — the NDC pass-through vertex
  * stage `program(gl, frag)` attaches, the flat colour / texture program behind
  * `image`, `pane` and the pick pass, and the line pipe's two. The backend
  * compiles and caches them per context; this module is what they are written in

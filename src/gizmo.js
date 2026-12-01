@@ -92,7 +92,7 @@ export function fill(gl, g, gen) {
  */
 export function expand(gl, g) {
   expandOf(contextOf(gl), g);
-  return g.wide;                     // the cache the layer filled, as this verb has always answered
+  return g.wide;                     // the cache the layer filled, as this call has always answered
 }
 
 /**

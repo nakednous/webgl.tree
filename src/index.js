@@ -5,7 +5,7 @@
  *
  * The render host's ceremony, thinly: every export is a free function taking
  * gl first, with per-context state in a registry keyed by gl. twgl's own
- * verbs (createProgramInfo, createBufferInfoFromArrays, setUniforms,
+ * calls (createProgramInfo, createBufferInfoFromArrays, setUniforms,
  * drawBufferInfo, bindFramebufferInfo, gl.clear …) stay the application's;
  * the bridge supplies only what a framework supplies silently — the declared
  * transforms a draw uploads, the camera install, the targets, the passes.

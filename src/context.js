@@ -15,7 +15,7 @@
  * @details
  * The entry *is* `idiom`'s context record, extended: the layer's bookkeeping —
  * its targets, pipe pairs, fullscreen geometry, declared names, texture sizes —
- * and the bridge's own live on one object, so a verb takes one argument and a
+ * and the bridge's own live on one object, so a call takes one argument and a
  * dispose frees both halves. The backend `idiom` calls is made here, once per
  * context, from the gl this registry is keyed by.
  *

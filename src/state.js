@@ -48,7 +48,7 @@ import { contextOf } from './context.js';
  *        colour texture per side, no depth, no multisampling. `clear` is the
  *        colour `reset()` clears both sides to (default transparent black).
  * @returns {object} The state: `read` · `write` · `count` — read-only, because
- *        a pair and a counter that can be assigned apart are the drift this verb
+ *        a pair and a counter that can be assigned apart are the drift this call
  *        exists to prevent — and `pass(prog, uniforms)` · `swap()` · `reset()` ·
  *        `resize(w, h)` · `dispose()`.
  * @example

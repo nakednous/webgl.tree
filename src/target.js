@@ -23,7 +23,7 @@
  * The returned framebufferInfo carries .color (attachment 0's texture),
  * .depth (the depth texture when sampleable), one property per named
  * attachment, .width / .height, resize(w, h), resolve() and dispose(). Passes
- * are routed with twgl's own verb, bindFramebufferInfo(gl, fbo); SCREEN names
+ * are routed with twgl's own call, bindFramebufferInfo(gl, fbo); SCREEN names
  * the default target for readability. Formats: RGBA8; RGBA16F with
  * format gl.HALF_FLOAT (or float: true); RGBA32F with gl.FLOAT, whose linear
  * sampling needs OES_texture_float_linear; a depth texture is

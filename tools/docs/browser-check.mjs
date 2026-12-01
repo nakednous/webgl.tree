@@ -29,7 +29,9 @@
  *     measured from navigation start, is reported with the asset's bytes);
  *   - the longest sketch renders its last line inside the editor's box, the
  *     boxes grow with their content, and no editor wraps;
- *   - the index page's demo runs as a module, its import map intact.
+ *   - the index page's demo runs as a module, its import map intact;
+ *   - the architecture map — the one page the build copies rather than writes —
+ *     draws itself from its own scripts, with no page error.
  *
  * Limits, stated: it judges presence, geometry and computed colour, not taste —
  * it never looks at a pixel; and it reads documents through the rendered lines
@@ -957,6 +959,34 @@ async function fallbackPass(browser, base, page) {
   return state;
 }
 
+/**
+ * The architecture map: the one page the build copies rather than writes. It is
+ * not a generated page, so no other pass sees it — but it is the page a reader
+ * follows to understand the runtime, and a page nobody visits is a page that
+ * rots. Its own scripts draw the map; nothing here judges the drawing.
+ */
+async function mapPass(browser, base) {
+  await browser.navigate(`${base}/architecture/runtime.html`);
+  await browser.waitFor("document.querySelector('svg[role=\"img\"]')", 'the map\'s own svg', 15000);
+  await browser.settle(3);
+  const state = await browser.evaluate(`(() => {
+    const svg = document.querySelector('svg[role="img"]');
+    const box = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+    return {
+      viewBox: svg ? (svg.getAttribute('viewBox') || '') : '',
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+      nodes: svg ? svg.querySelectorAll('[data-node-id]').length : 0,
+      errors: window.__probe.errors.slice(),
+    };
+  })()`);
+  check('architecture/runtime.html: the map draws itself',
+    state.width > 300 && state.nodes > 0 && /^0 0 \d+(\.\d+)? \d+(\.\d+)?$/.test(state.viewBox),
+    `${state.width}×${state.height} px, ${state.nodes} node(s), viewBox "${state.viewBox}"`);
+  check('architecture/runtime.html: no page error', state.errors.length === 0, state.errors.join(' | '));
+  return state;
+}
+
 async function main() {
   if (!existsSync(site) || !existsSync(join(site, 'assets'))) {
     console.error('[probe] site/ is missing — run `npm run docs` first.');
@@ -991,6 +1021,7 @@ async function main() {
     detail.broken = await brokenPass(browser, server.url, longest);
     detail.delayed = await delayedPass(browser, server.url, longest);
     detail.fallback = await fallbackPass(browser, server.url, longest);
+    detail.map = await mapPass(browser, server.url);
 
     // The pages without examples load the runner and ask for no editor at all.
     const without = readdirSync(site).filter((f) => f.endsWith('.html') && !f.startsWith('.')).sort()

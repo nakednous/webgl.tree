@@ -28,6 +28,10 @@ API pages leave out. `@nakednous/idiom` is the composites' layer — targets, pa
 the draw policy — which the bridge re-exports under the names its pages document; it is internal to
 the bridges and no application imports it. The demo below runs as a module script under that map.
 
+**The runtime map** — the application's calls, the verbs, the composites, the backend, the GPU and
+the asynchronous reads — is [interactive on a page of its own](architecture/runtime.html), with a
+single [SVG](architecture/runtime.svg) of the same drawing beside it.
+
 <!-- caption: A camera state circling the axes, one turn every 6.3 seconds — as a module. -->
 ```js
 import { createCanvas, setCamera, axes, tree } from 'webgl.tree'

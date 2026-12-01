@@ -35,6 +35,10 @@ export default {
       '@nakednous/idiom': 'node_modules/@nakednous/idiom/dist/index.js',
     },
     static: 'tools/docs/static',    // copied verbatim into the site (assets/, models/)
+    // The README's own figures, at the site-relative path the README names them
+    // at: the landing page is the README, so the architecture figure it carries
+    // is there too.
+    readmeAssets: ['assets/architecture-stack.svg', 'assets/architecture-stack.dark.svg'],
     site: 'site',
   },
 

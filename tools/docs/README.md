@@ -83,6 +83,7 @@ node tools/docs/browser-check.mjs [--shots <dir>] [--json]
 It serves `site/` (so `npm run docs` comes first) and drives headless Chromium over CDP with no
 dependency. It checks the mount on every page, two editors on one page, Mod-Enter, undo and redo,
 byte-exact Reset, an edit typed during a delayed import, an editor asset that 404s, the theme colours
-in both themes and across a live switch, the longest sketch's last line, and that no editor wraps. It
-needs `CHROME_BIN` or a chromium on `PATH`, and it is the gate for what the density check cannot see:
+in both themes and across a live switch, the longest sketch's last line, that no editor wraps, and
+that the architecture map under `architecture/` — the one page the build copies rather than writes —
+draws itself with no page error. It needs `CHROME_BIN` or a chromium on `PATH`, and it is the gate for what the density check cannot see:
 it reads presence, geometry and computed colour, never a pixel.

@@ -62,20 +62,15 @@ import map resolves them.
 the GPU API. Its WebGPU twin, [`webgpu.tree`](https://jpcharalambosh.co/webgpu.tree/), realizes the same
 surface ([source](https://github.com/nakednous/webgpu.tree)).
 
-```
-  application  (imports twgl itself — createProgramInfo, createBufferInfoFromArrays, …)
-      │
-      ▼
-  webgl.tree                  ← this package: the GPU, thinly
-      │
-      ├── @nakednous/host     ← pointer, handles, players, streams, media, labels, orbit, look
-      │
-      ├── @nakednous/tree     ← math, spaces, animation, visibility, gizmo generators
-      │
-      ├── @nakednous/idiom    ← the composites both bridges share, over a backend
-      │
-      └── twgl                ← peer dependency, external to the bundle
-```
+<a href="assets/architecture-stack.svg"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-stack.dark.svg">
+  <img src="assets/architecture-stack.svg" alt="The stack: the application calls webgl.tree, which stands on @nakednous/idiom's composites, twgl.js's ceremony, @nakednous/tree's math and camera state, and @nakednous/host's view bag and labels.">
+</picture></a>
+
+*The stack, and where the bridge sits in it. `host` comes along for the pointer, handles, players,
+streams, media, labels and orbit; `tree` for the math, spaces, animation, visibility and the gizmo
+generators. The runtime map — every verb, the composites, the backend, the GPU, the asynchronous
+reads — is on the [API site](https://jpcharalambosh.co/webgl.tree/), interactive.*
 
 [`@nakednous/ui`](https://github.com/nakednous/ui) is an optional peer of the application, not a
 dependency of the bridge: a panel writes its `u*` names through a target sink, and [`bind`][bind]

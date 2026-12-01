@@ -637,6 +637,11 @@ async function pagePass(browser, base, page, { detailed }) {
   await browser.settle();
 
   // The reader's own path: the theme picker in the rail's foot.
+  // A switch is only a switch if the page starts on the other side: the block
+  // above left it dark, so the picker is asked for dark from light and then for
+  // light again, and both legs are measured against the tokens they must reach.
+  await browser.evaluate("document.documentElement.dataset.theme = document.documentElement.dataset.themeChoice = 'light'");
+  await browser.settle();
   await browser.click('.side-foot .theme-toggle');
   await browser.click('.side-foot [data-theme-choice="dark"]');
   await browser.settle();
@@ -649,6 +654,12 @@ async function pagePass(browser, base, page, { detailed }) {
   await browser.click('.side-foot .theme-toggle');
   await browser.click('.side-foot [data-theme-choice="light"]');
   await browser.settle();
+  const back = await browser.evaluate(THEME_STYLES);
+  const returned = await browser.evaluate(`({ theme: document.documentElement.dataset.theme,
+    choice: document.documentElement.dataset.themeChoice })`);
+  check(`${page}: and back to light, by the same picker`,
+    returned.theme === 'light' && returned.choice === 'light' && back.token === light.token,
+    `${returned.theme}/${returned.choice}, token ${back.token}`);
 
   // ── every token role against the editor's own background, both themes ─────
   await browser.evaluate("document.documentElement.dataset.theme = document.documentElement.dataset.themeChoice = 'light'");
@@ -871,14 +882,18 @@ async function delayedPass(browser, base, page) {
   await browser.navigate(`${base}/__slow/${page}`);
   await browser.evaluate("document.querySelector('textarea.source').focus()");
   await browser.evaluate(`(() => { const t = document.querySelector('textarea.source'); t.selectionStart = t.selectionEnd = 0; })()`);
+  const served = await browser.evaluate("document.querySelector('textarea.source').defaultValue");
   await browser.type('q');
   const typed = await browser.evaluate("document.querySelector('textarea.source').value");
   await browser.waitFor("document.querySelectorAll('.cm-editor').length >= 1", 'the delayed editor', 20000);
   await browser.waitFor(`document.querySelectorAll('.cm-editor').length === document.querySelectorAll('textarea.source').length`,
     'every delayed editor', 20000);
   const kept = await browser.evaluate(readDoc(0));
-  check(`${page}: an edit typed during a delayed import survives the mount`, kept === typed,
-    `${kept.length} bytes, starts ${JSON.stringify(kept.slice(0, 8))}`);
+  // The edit landing is half the claim: a mount that kept the served text would
+  // satisfy `kept === typed` with nothing typed at all.
+  check(`${page}: an edit typed during a delayed import survives the mount`,
+    typed !== served && kept === typed,
+    `${served.length} → ${typed.length} bytes typed, ${kept.length} bytes kept`);
   await browser.click('figure.example [data-reset]');
   await browser.settle();
   const after = await browser.evaluate(`({ doc: ${readDoc(0)}, source: document.querySelector('textarea.source').defaultValue })`);

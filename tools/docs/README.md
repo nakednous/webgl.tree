@@ -13,8 +13,9 @@ tools/docs/
   docs.config.js      the declaration — paths, outputs, pins, references, the page's chrome
   index.js            ~8 lines: import the generator, hand it the declaration
   esm.md              the landing page's ES modules section, its one fence a live module demo
-  static/             the stylesheet, the scripts, the favicons, the models — copied verbatim
+  static/             the stylesheet, the scripts, the favicons, the models, the architecture map — copied verbatim
   browser-check.mjs   the browser probe
+  patch-architecture.mjs  the map's theme bridge, re-applied after the map is re-exported
   package.json        one dependency: @nakednous/scholion
   package-lock.json   committed — the root lock is ignored by pattern, this one is not
 ```
@@ -73,6 +74,20 @@ first.
   notice a reader can reach.
 - Every earlier `assets/editor.<hash>.js` is kept when the site is rebuilt: a page served from a cache
   still asks for the editor it was built against.
+
+## The architecture map
+
+`static/architecture/runtime.html` is not generated: it is exported from the authored diagram (the
+runtime map, with the stack figure in `assets/` at the repository root) and copied here with
+`runtime.svg` / `runtime.dark.svg`, the same drawing for print. Its viewer reads the theme from
+`?theme=`, so the site hands it the reader's choice twice: the chrome stamps `?theme=` onto every
+`data-theme-link` (`esm.md` carries one), and `patch-architecture.mjs` inserts a first script that
+reloads the page once with the site's theme when the URL carries none — the direct visit a link
+never covers. Re-exporting the map means running the patch again:
+
+```
+node tools/docs/patch-architecture.mjs <exported.html> tools/docs/static/architecture/runtime.html
+```
 
 ## The browser probe
 

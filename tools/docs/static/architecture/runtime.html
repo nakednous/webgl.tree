@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark" data-preset="classic">
 <head>
+<script data-site-theme-bridge>
+/* The site's theme, once: the viewer reads ?theme=, so hand it the reader's choice. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search);
+    if (p.has('theme')) return;
+    var c = null;
+    try { c = localStorage.getItem('docs-theme'); } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var t = c === 'light' || c === 'dark' ? c : (c === 'system' ? (dark ? 'dark' : 'light') : null);
+    if (!t) return;
+    p.set('theme', t);
+    location.replace(location.pathname + '?' + p.toString() + location.hash);
+  } catch (e) {}
+})();
+</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">

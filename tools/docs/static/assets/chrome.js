@@ -46,9 +46,25 @@ function start() {
     });
   }
 
+  /**
+   * The standalone pages this site links to read the theme from their URL, not
+   * from this page: `?theme=` is the one seam the viewer in `architecture/`
+   * states. A reader crossing to the map therefore lands on the map in the
+   * theme they were reading in.
+   */
+  function syncThemeLinks() {
+    var theme = root.dataset.theme === 'light' ? 'light' : 'dark';
+    var links = document.querySelectorAll('a[data-theme-link]');
+    for (var i = 0; i < links.length; i += 1) {
+      var href = (links[i].getAttribute('href') || '').split('?')[0];
+      if (href) links[i].setAttribute('href', href + '?theme=' + theme);
+    }
+  }
+
   function paintTheme() {
     root.dataset.themeChoice = choice;
     root.dataset.theme = choice === 'system' ? (dark.matches ? 'dark' : 'light') : choice;
+    syncThemeLinks();
     switches.forEach(function (sw) {
       var label = sw.querySelector('.theme-label');
       var menu = sw.querySelector('.theme-menu');
